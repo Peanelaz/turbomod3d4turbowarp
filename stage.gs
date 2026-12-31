@@ -28,6 +28,7 @@ var fps_acc = 0;
 var fps_cnt = 0;
 
 var is_mob = 0;
+var manual_ctrl = 0;
 var hover_cnt = 0;
 var prev_mx = 0;
 var prev_my = 0;
@@ -49,11 +50,15 @@ list w_hz;
 list w_c1;
 list w_c2;
 list w_c3;
+list w_edge;
+list w_type;
 
 list f_start;
 list f_cnt;
 list f_dist;
 list f_col;
+list f_edge;
+list f_type;
 list f_ord;
 list v_sx;
 list v_sy;
