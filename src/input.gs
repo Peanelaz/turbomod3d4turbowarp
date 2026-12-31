@@ -28,6 +28,28 @@ proc read_controls {
             if was_md == 0 and hover_cnt == 0 {
                 if abs(mx - prev_mx) > 14 or abs(my - prev_my) > 14 { is_mob = 1; }
             }
+proc read_controls {
+    local mx = mouse_x();
+    local my = mouse_y();
+    local md = 0;
+    if mouse_down() { md = 1; }
+    if key_pressed("w") or key_pressed("a") or key_pressed("s") or key_pressed("d") or key_pressed("space") or key_pressed("v") or key_pressed("l") or key_pressed("up arrow") or key_pressed("down arrow") or key_pressed("left arrow") or key_pressed("right arrow") {
+        if manual_ctrl == 0 { is_mob = 0; }
+        hover_cnt = 0;
+    }
+    if manual_ctrl == 0 {
+        if md == 0 {
+            if was_md == 1 {
+                hover_cnt = 0;
+            } elif abs(mx - prev_mx) > 1 or abs(my - prev_my) > 1 {
+                hover_cnt += 1;
+            }
+            if is_mob == 0 and hover_cnt > 8 { is_mob = 0; }
+            if is_mob == 1 and hover_cnt > 28 { is_mob = 0; }
+        } else {
+            if was_md == 0 and hover_cnt == 0 {
+                if abs(mx - prev_mx) > 14 or abs(my - prev_my) > 14 { is_mob = 1; }
+            }
             hover_cnt = 0;
         }
     }
