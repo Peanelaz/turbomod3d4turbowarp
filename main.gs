@@ -3,6 +3,7 @@ costumes "assets/blank.svg";
 %include src/math3d.gs
 %include src/draw3d.gs
 %include src/scene.gs
+%include src/ground_vm.gs
 %include src/world.gs
 %include src/physics.gs
 %include src/input.gs
