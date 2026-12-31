@@ -1,0 +1,34 @@
+name: Build Goboscript SB3
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache goboscript binary
+        id: cache-goboscript
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/goboscript
+          key: goboscript-v3-bin-${{ runner.os }}
+
+      - name: Install goboscript
+        if: steps.cache-goboscript.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/aspizu/goboscript
+
+      - name: Build .sb3
+        run: |
+          ~/.cargo/bin/goboscript build
+          ls -lh *.sb3
+
+      - name: Upload .sb3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboMod3D-sb3
+          path: "*.sb3"
+          if-no-files-found: error
