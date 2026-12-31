@@ -41,6 +41,49 @@ proc draw_num val, x, y, s {
 }
 
 proc draw_pill x1, x2, y, sz, col {
+proc draw_seg_digit dig, x, y, s {
+    local d = $dig;
+    local sx = $x;
+    local sy = $y;
+    local sz = $s;
+    if d == 0 or d == 2 or d == 3 or d == 5 or d == 6 or d == 7 or d == 8 or d == 9 {
+        goto sx, sy + sz * 2; pen_down; goto sx + sz, sy + sz * 2; pen_up;
+    }
+    if d == 0 or d == 1 or d == 2 or d == 3 or d == 4 or d == 7 or d == 8 or d == 9 {
+        goto sx + sz, sy + sz * 2; pen_down; goto sx + sz, sy + sz; pen_up;
+    }
+    if d == 0 or d == 1 or d == 3 or d == 4 or d == 5 or d == 6 or d == 7 or d == 8 or d == 9 {
+        goto sx + sz, sy + sz; pen_down; goto sx + sz, sy; pen_up;
+    }
+    if d == 0 or d == 2 or d == 3 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy; pen_down; goto sx + sz, sy; pen_up;
+    }
+    if d == 0 or d == 2 or d == 6 or d == 8 {
+        goto sx, sy + sz; pen_down; goto sx, sy; pen_up;
+    }
+    if d == 0 or d == 4 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy + sz * 2; pen_down; goto sx, sy + sz; pen_up;
+    }
+    if d == 2 or d == 3 or d == 4 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy + sz; pen_down; goto sx + sz, sy + sz; pen_up;
+    }
+}
+
+proc draw_num val, x, y, s {
+    local n = round($val);
+    if n < 0 { n = 0; }
+    local str = "" & n;
+    local len_s = length str;
+    local i = 1;
+    local cx = $x;
+    repeat len_s {
+        draw_seg_digit (str[i] + 0), cx, $y, $s;
+        cx += $s * 1.65;
+        i += 1;
+    }
+}
+
+proc draw_pill x1, x2, y, sz, col {
     set_pen_color $col;
     set_pen_size $sz;
     goto $x1, $y;
@@ -62,7 +105,7 @@ proc draw_ring cx, cy, rad {
 
 proc draw_hud {
     # Center crosshair
-    set_pen_color 0x1A2026;
+    set_pen_color 0x161B22;
     set_pen_size 4;
     goto -6, 0; pen_down; goto 6, 0; pen_up;
     goto 0, -6; pen_down; goto 0, 6; pen_up;
@@ -112,8 +155,22 @@ proc draw_hud {
         draw_pill 182, 220, -137, 36, 0x22303D;
         set_pen_color 0xFFFFFF;
         set_pen_size 2.5;
-        goto 186, -130; pen_down; goto 192, -130; goto 192, -144; goto 186, -144; pen_up;
+        goto 186, -130; pen_down; goto 194, -130; pen_up;
+        goto 191, -130; pen_down; goto 191, -144; goto 186, -144; goto 186, -140; pen_up;
         goto 198, -144; pen_down; goto 198, -130; goto 203, -137; goto 208, -130; goto 208, -144; pen_up;
+        goto 213, -144; pen_down; goto 213, -130; goto 219, -130; goto 219, -137; goto 213, -137; pen_up;
+        if p_noclip == 1 { draw_pill 182, 220, -83, 36, 0x008CB3; }
+        else { draw_pill 182, 220, -83, 36, 0x22303D; }
+        set_pen_color 0xFFFFFF;
+        set_pen_size 2.5;
+        goto 188, -90; pen_down; goto 188, -76; goto 195, -76; pen_up;
+        goto 188, -83; pen_down; goto 194, -83; pen_up;
+        goto 200, -76; pen_down; goto 200, -90; goto 207, -90; pen_up;
+        goto 212, -76; pen_down; goto 216, -83; goto 220, -76; pen_up;
+        goto 216, -83; pen_down; goto 216, -90; pen_up;
+    }
+}
+, -137; goto 208, -130; goto 208, -144; pen_up;
         goto 213, -144; pen_down; goto 213, -130; goto 219, -130; goto 219, -137; goto 213, -137; pen_up;
         if p_noclip == 1 { draw_pill 182, 220, -83, 36, 0x008CB3; }
         else { draw_pill 182, 220, -83, 36, 0x22303D; }
