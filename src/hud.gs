@@ -98,6 +98,63 @@ proc draw_ring cx, cy, rad {
     pen_down;
     repeat 16 {
         a += 22.5;
+proc draw_seg_digit dig, x, y, s {
+    local d = $dig;
+    local sx = $x;
+    local sy = $y;
+    local sz = $s;
+    if d == 0 or d == 2 or d == 3 or d == 5 or d == 6 or d == 7 or d == 8 or d == 9 {
+        goto sx, sy + sz * 2; pen_down; goto sx + sz, sy + sz * 2; pen_up;
+    }
+    if d == 0 or d == 1 or d == 2 or d == 3 or d == 4 or d == 7 or d == 8 or d == 9 {
+        goto sx + sz, sy + sz * 2; pen_down; goto sx + sz, sy + sz; pen_up;
+    }
+    if d == 0 or d == 1 or d == 3 or d == 4 or d == 5 or d == 6 or d == 7 or d == 8 or d == 9 {
+        goto sx + sz, sy + sz; pen_down; goto sx + sz, sy; pen_up;
+    }
+    if d == 0 or d == 2 or d == 3 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy; pen_down; goto sx + sz, sy; pen_up;
+    }
+    if d == 0 or d == 2 or d == 6 or d == 8 {
+        goto sx, sy + sz; pen_down; goto sx, sy; pen_up;
+    }
+    if d == 0 or d == 4 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy + sz * 2; pen_down; goto sx, sy + sz; pen_up;
+    }
+    if d == 2 or d == 3 or d == 4 or d == 5 or d == 6 or d == 8 or d == 9 {
+        goto sx, sy + sz; pen_down; goto sx + sz, sy + sz; pen_up;
+    }
+}
+
+proc draw_num val, x, y, s {
+    local n = round($val);
+    if n < 0 { n = 0; }
+    local str = "" & n;
+    local len_s = length str;
+    local i = 1;
+    local cx = $x;
+    repeat len_s {
+        draw_seg_digit (str[i] + 0), cx, $y, $s;
+        cx += $s * 1.65;
+        i += 1;
+    }
+}
+
+proc draw_pill x1, x2, y, sz, col {
+    set_pen_color $col;
+    set_pen_size $sz;
+    goto $x1, $y;
+    pen_down;
+    goto $x2, $y;
+    pen_up;
+}
+
+proc draw_ring cx, cy, rad {
+    local a = 0;
+    goto $cx + $rad, $cy;
+    pen_down;
+    repeat 16 {
+        a += 22.5;
         goto $cx + cos(a) * $rad, $cy + sin(a) * $rad;
     }
     pen_up;
@@ -167,6 +224,10 @@ proc draw_hud {
         goto 188, -83; pen_down; goto 194, -83; pen_up;
         goto 200, -76; pen_down; goto 200, -90; goto 207, -90; pen_up;
         goto 212, -76; pen_down; goto 216, -83; goto 220, -76; pen_up;
+        goto 216, -83; pen_down; goto 216, -90; pen_up;
+    }
+}
+    goto 212, -76; pen_down; goto 216, -83; goto 220, -76; pen_up;
         goto 216, -83; pen_down; goto 216, -90; pen_up;
     }
 }
