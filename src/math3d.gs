@@ -51,6 +51,61 @@ proc emit_world_quad fdist, col {
     delete px_buf;
     delete py_buf;
     delete pz_buf;
+proc init_math {
+    delete qx;
+    delete qy;
+    delete qz;
+    repeat 4 {
+        add 0 to qx;
+        add 0 to qy;
+        add 0 to qz;
+    }
+}
+
+proc prep_cam {
+    cam_sy = sin(cam_yaw);
+    cam_cy = cos(cam_yaw);
+    cam_sp = sin(cam_pitch);
+    cam_cp = cos(cam_pitch);
+    delete f_start;
+    delete f_cnt;
+    delete f_dist;
+    delete f_col;
+    delete f_edge;
+    delete f_type;
+    delete f_ord;
+    delete v_sx;
+    delete v_sy;
+}
+
+proc emit_world_quad fdist, col, ecol, ftype {
+    local in_cnt = 0;
+    local k = 1;
+    local dx = 0;
+    local dy = 0;
+    local dz = 0;
+    local tx = 0;
+    local tz = 0;
+    local ry = 0;
+    local rz = 0;
+    repeat 4 {
+        dx = qx[k] - cam_x;
+        dy = qy[k] - cam_y;
+        dz = qz[k] - cam_z;
+        tx = dx * cam_cy - dz * cam_sy;
+        tz = dx * cam_sy + dz * cam_cy;
+        ry = dy * cam_cp - tz * cam_sp;
+        rz = dy * cam_sp + tz * cam_cp;
+        qx[k] = tx;
+        qy[k] = ry;
+        qz[k] = rz;
+        if rz >= 6 { in_cnt += 1; }
+        k += 1;
+    }
+    if in_cnt == 0 { stop_this_script; }
+    delete px_buf;
+    delete py_buf;
+    delete pz_buf;
     local nxt = 0;
     local az = 0;
     local bz = 0;
@@ -72,22 +127,22 @@ proc emit_world_quad fdist, col {
             if nxt > 4 { nxt = 1; }
             az = qz[k];
             bz = qz[nxt];
-            if az >= 4 { a_in = 1; } else { a_in = 0; }
-            if bz >= 4 { b_in = 1; } else { b_in = 0; }
+            if az >= 6 { a_in = 1; } else { a_in = 0; }
+            if bz >= 6 { b_in = 1; } else { b_in = 0; }
             if a_in == 1 and b_in == 1 {
                 add qx[nxt] to px_buf;
                 add qy[nxt] to py_buf;
                 add qz[nxt] to pz_buf;
             } elif a_in == 1 and b_in == 0 {
-                t = (4 - az) / (bz - az);
+                t = (6 - az) / (bz - az);
                 add (qx[k] + (qx[nxt] - qx[k]) * t) to px_buf;
                 add (qy[k] + (qy[nxt] - qy[k]) * t) to py_buf;
-                add 4 to pz_buf;
+                add 6 to pz_buf;
             } elif a_in == 0 and b_in == 1 {
-                t = (4 - az) / (bz - az);
+                t = (6 - az) / (bz - az);
                 add (qx[k] + (qx[nxt] - qx[k]) * t) to px_buf;
                 add (qy[k] + (qy[nxt] - qy[k]) * t) to py_buf;
-                add 4 to pz_buf;
+                add 6 to pz_buf;
                 add qx[nxt] to px_buf;
                 add qy[nxt] to py_buf;
                 add qz[nxt] to pz_buf;
@@ -120,6 +175,25 @@ proc emit_world_quad fdist, col {
         k += 1;
     }
     if max_x < -244 or min_x > 244 or max_y < -184 or min_y > 184 {
+        stop_this_script;
+    }
+    local start_v = (length v_sx) + 1;
+    k = 1;
+    repeat nv {
+        add sx_tmp[k] to v_sx;
+        add sy_tmp[k] to v_sy;
+        k += 1;
+    }
+    add start_v to f_start;
+    add nv to f_cnt;
+    add $fdist to f_dist;
+    add $col to f_col;
+    add $ecol to f_edge;
+    add $ftype to f_type;
+    local fidx = length f_start;
+    add fidx to f_ord;
+}
+ > 244 or max_y < -184 or min_y > 184 {
         stop_this_script;
     }
     local start_v = (length v_sx) + 1;
